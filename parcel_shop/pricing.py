@@ -1,6 +1,6 @@
 from orders import Order
 
-FREE_DELIVERY_CENTS = 5000
+FREE_DELIVERY_CENTS = 5_000
 DELIVERY_CENTS = 495
 
 
@@ -9,9 +9,7 @@ def net_cents(order: Order) -> int:
 
 
 def delivery_cents(order: Order) -> int:
-    if order.pickup:
-        return 0
-    if net_cents(order) >= FREE_DELIVERY_CENTS:
+    if order.pickup or order.gross_cents >= FREE_DELIVERY_CENTS:
         return 0
     return DELIVERY_CENTS
 
@@ -19,4 +17,8 @@ def delivery_cents(order: Order) -> int:
 def credit_to_date_cents(order: Order, returned: int) -> int:
     if not 0 <= returned <= order.units:
         raise ValueError("invalid cumulative return")
-    return net_cents(order) * returned // order.units
+    total = net_cents(order)
+    if returned == order.units:
+        return total
+    unit_credit = total // order.units
+    return unit_credit * returned
